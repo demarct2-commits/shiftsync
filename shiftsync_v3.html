@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShiftSync</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#1a9e6e;--green-dark:#0d6e4a;--green-light:#e8f7f1;
+  --purple:#6c5ce7;--purple-light:#f0eeff;
+  --amber:#f39c12;--amber-light:#fef9e7;
+  --red:#e74c3c;--red-light:#fdecea;
+  --blue:#2980b9;--blue-light:#eaf4fb;
+  --bg:#f7f8fa;--surface:#ffffff;--border:#e8eaed;
+  --text:#1a1d23;--muted:#6b7280;--hint:#9ca3af;
+  --radius:10px;--radius-lg:14px;--shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 12px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5}
+.mono{font-family:'DM Mono',monospace}
+.hidden{display:none!important}
+.app{max-width:1000px;margin:0 auto;padding:.75rem}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:.6rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:1rem;flex-wrap:wrap;gap:8px;box-shadow:var(--shadow)}
+.logo{font-size:18px;font-weight:600;letter-spacing:-.5px;color:var(--text)}
+.logo em{font-style:normal;color:var(--green)}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* LANG TOGGLE */
+.lang-tog{display:flex;background:var(--bg);border-radius:20px;padding:2px;border:1px solid var(--border)}
+.lang-btn{border:none;background:transparent;padding:3px 11px;border-radius:18px;font-size:11px;font-weight:600;cursor:pointer;color:var(--muted);font-family:inherit;letter-spacing:.3px}
+.lang-btn.on{background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:var(--shadow)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;letter-spacing:.1px}
+.b-admin{background:var(--purple-light);color:var(--purple)}
+.b-manager{background:var(--green-light);color:var(--green-dark)}
+.b-employee{background:var(--blue-light);color:var(--blue)}
+.b-cashier{background:#e8f7f1;color:#0d6e4a}
+.b-build{background:#f0eeff;color:#4c3dbf}
+.b-cook{background:#fef9e7;color:#8a5a00}
+.b-fries{background:#fdecea;color:#a93226}
+.b-pending{background:#fef9e7;color:#8a5a00}
+.b-approved{background:#e8f7f1;color:#0d6e4a}
+.b-denied{background:#fdecea;color:#a93226}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 15px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;color:var(--text);transition:all .15s;box-shadow:var(--shadow)}
+.btn:hover{background:var(--bg);border-color:#d0d5db}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-primary:hover{background:var(--green-dark);border-color:var(--green-dark)}
+.btn-danger{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-sm{padding:4px 11px;font-size:12px}
+.btn-xs{padding:2px 8px;font-size:11px}
+.btn-ghost{border-color:transparent;background:transparent;box-shadow:none}
+.btn-ghost:hover{background:var(--bg)}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+
+/* TABS */
+.tabs{display:flex;gap:2px;margin-bottom:1rem;background:var(--bg);padding:3px;border-radius:var(--radius);overflow-x:auto;border:1px solid var(--border)}
+.tab{padding:6px 14px;border-radius:8px;border:none;background:transparent;font-size:13px;cursor:pointer;color:var(--muted);font-family:inherit;white-space:nowrap;font-weight:500;transition:all .15s}
+.tab.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:var(--shadow);border:1px solid var(--border)}
+
+/* FORMS */
+input,select,textarea{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:inherit;background:var(--surface);color:var(--text);margin-bottom:10px;outline:none;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(26,158,110,.1)}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px;font-weight:500}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+textarea{resize:vertical;min-height:70px}
+
+/* WEEK NAV */
+.week-nav{display:flex;align-items:center;gap:8px;margin-bottom:1rem}
+.week-nav button{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;padding:0}
+.week-label{font-size:13px;font-weight:600;color:var(--text);flex:1;text-align:center}
+
+/* AVAILABILITY GRID */
+.avail-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:1rem 0}
+.day-col{text-align:center}
+.day-lbl{font-size:10px;color:var(--muted);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.day-date{font-size:11px;color:var(--hint);margin-bottom:4px;font-family:'DM Mono',monospace}
+.sbox{border-radius:7px;border:1px solid var(--border);padding:5px 3px;margin-bottom:3px;font-size:10px;cursor:pointer;background:var(--bg);user-select:none;transition:all .12s;font-weight:500;text-align:center}
+.sbox:hover{border-color:#adb5bd;background:#f0f1f3}
+.sbox.s-early{background:#fef9e7;border-color:#d4a017;color:#7a4f00;font-weight:700}
+.sbox.s-am{background:#e8f7f1;border-color:#1a9e6e;color:#0d5c44;font-weight:700}
+.sbox.s-pm{background:#f0eeff;border-color:#6c5ce7;color:#3d2fb3;font-weight:700}
+
+/* SHIFT CHIPS */
+.chip{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;margin:2px}
+.c-early{background:#fef9e7;color:#7a4f00}
+.c-am{background:#e8f7f1;color:#0d5c44}
+.c-pm{background:#f0eeff;color:#3d2fb3}
+
+/* EMP CHIPS for schedule builder */
+.ecchip{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--muted);margin:3px;user-select:none;transition:all .12s;font-weight:500}
+.ecchip:hover{background:var(--bg)}
+.ecchip.picked{background:var(--green);color:#fff;border-color:var(--green);font-weight:600}
+.ecchip.unav{opacity:.28;cursor:default;pointer-events:none}
+
+/* NOTIF */
+.nbar{padding:10px 14px;border-radius:var(--radius);border-left:3px solid var(--red);background:var(--red-light);margin-bottom:8px;font-size:13px;color:#7b241c;line-height:1.4}
+.nbar-info{border-color:var(--blue);background:var(--blue-light);color:#1a4a6e}
+.nbar-success{border-color:var(--green);background:var(--green-light);color:#0d5c44}
+.nbar-warn{border-color:var(--amber);background:var(--amber-light);color:#7a4f00}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1rem}
+.stat{background:var(--bg);border-radius:var(--radius);padding:.85rem;text-align:center;border:1px solid var(--border)}
+.stat-val{font-size:22px;font-weight:700;color:var(--text);font-family:'DM Mono',monospace}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:3px;font-weight:500}
+
+/* ROWS */
+.row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;gap:8px;flex-wrap:wrap}
+.row:last-child{border:none}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.av0{background:#e8f7f1;color:#0d6e4a}
+.av1{background:#f0eeff;color:#4c3dbf}
+.av2{background:#eaf4fb;color:#1a5e8a}
+.av3{background:#fef9e7;color:#8a5a00}
+.av4{background:#fdecea;color:#a93226}
+
+/* PAY */
+.pay-row{display:grid;grid-template-columns:75px 1fr 80px 110px 28px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+.pay-row:last-child{border:none}
+
+/* SCHED DAY */
+.sday{margin-bottom:1.25rem}
+.sday-title{font-size:13px;font-weight:700;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
+.sday-date{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;font-weight:400}
+
+/* TASK */
+.task-item{padding:10px 12px;border-radius:var(--radius);border:1px solid var(--border);margin-bottom:6px;display:flex;align-items:flex-start;gap:10px;background:var(--surface)}
+.task-check{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all .15s}
+.task-check.done{background:var(--green);border-color:var(--green)}
+.task-check.done::after{content:'✓';color:#fff;font-size:10px;font-weight:700}
+
+/* PRINT */
+@media print{
+  .no-print{display:none!important}
+  body{background:#fff;font-size:12px}
+  .app{max-width:100%;padding:0}
+  .card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+  .topbar{display:none}
+  .tabs{display:none}
+  .btn{display:none}
+  .week-nav{display:none}
+  .print-header{display:block!important}
+}
+.print-header{display:none;text-align:center;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:2px solid #000}
+
+/* CANCEL BTN */
+.xbtn{background:var(--red-light);color:#a93226;border:1px solid #f5b7b1;border-radius:var(--radius);padding:3px 9px;font-size:11px;cursor:pointer;font-family:inherit;font-weight:500}
+.xbtn:hover{background:#f9d0cc}
+
+/* CHECKBOX MULTI-ROLE */
+.role-checks{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.role-check-item{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);cursor:pointer;font-size:12px;font-weight:500;user-select:none;transition:all .12s}
+.role-check-item:hover{background:var(--bg)}
+.role-check-item.sel{background:var(--green-light);border-color:var(--green);color:var(--green-dark)}
+.role-check-item input{display:none}
+
+/* TAX BOX */
+.tax-box{background:linear-gradient(135deg,#e8f7f1 0%,#f0eeff 100%);border:1px solid #c3e8d8;border-radius:var(--radius-lg);padding:1rem;margin-bottom:1rem}
+.tax-val{font-size:28px;font-weight:700;color:var(--green-dark);font-family:'DM Mono',monospace}
+
+/* BROADCAST */
+.broadcast-banner{background:var(--green);color:#fff;padding:10px 16px;border-radius:var(--radius);margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:500;animation:slideDown .3s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+
+/* SPECIAL REQ */
+.sreq{padding:10px 12px;border-radius:var(--radius);border:1px solid var(--border);margin-bottom:6px;background:var(--surface);font-size:13px}
+
+/* SECTION LABEL */
+.slabel{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--hint);font-weight:600;margin-bottom:.6rem;margin-top:.25rem}
+
+/* SUCCESS MSG */
+.smsg{color:var(--green-dark);font-size:13px;font-weight:500;padding:8px 12px;background:var(--green-light);border-radius:var(--radius);border:1px solid #b7dfc9;margin-top:8px}
+
+@media(max-width:640px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .form-row,.form-row3{grid-template-columns:1fr}
+  .avail-grid{gap:3px}
+  .sbox{padding:4px 2px;font-size:9px}
+  .pay-row{grid-template-columns:60px 1fr 65px 90px 24px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- ═══════════════ AUTH ═══════════════ -->
+<div id="scr-auth">
+  <div style="max-width:380px;margin:2rem auto">
+    <div style="text-align:center;margin-bottom:1.5rem">
+      <div class="logo" style="font-size:26px;margin-bottom:4px">Shift<em>Sync</em></div>
+      <p style="font-size:13px;color:var(--muted)" id="auth-sub">Cashier scheduling & pay tracker</p>
+    </div>
+    <div class="card">
+      <div class="tabs" style="margin-bottom:1rem">
+        <button class="tab on" onclick="showAuthTab('login')" id="atab-login">Sign in</button>
+        <button class="tab" onclick="showAuthTab('reg')" id="atab-reg">Create account</button>
+      </div>
+      <!-- LOGIN -->
+      <div id="auth-login">
+        <label id="ll-user">Username</label><input id="li-user" type="text" autocomplete="username">
+        <label id="ll-pass">Password</label><input id="li-pass" type="password" autocomplete="current-password">
+        <div id="li-err" class="hidden" style="color:var(--red);font-size:12px;margin-bottom:8px;padding:7px 10px;background:var(--red-light);border-radius:var(--radius)"></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px" onclick="doLogin()" id="ll-btn">Sign in</button>
+        <div style="font-size:12px;color:var(--muted);margin-top:10px;text-align:center;line-height:1.7">
+          Demo: <strong>admin</strong> / <strong>admin123</strong> &nbsp;·&nbsp; <strong>manager1</strong> / <strong>mgr123</strong>
+        </div>
+      </div>
+      <!-- REGISTER -->
+      <div id="auth-reg" class="hidden">
+        <label id="rl-name">Full name</label><input id="ri-name" type="text">
+        <label id="rl-user">Username</label><input id="ri-user" type="text">
+        <label id="rl-pass">Password</label><input id="ri-pass" type="password">
+        <div class="form-row">
+          <div><label id="rl-pay">Base pay ($/hr)</label><input id="ri-pay" type="number" min="7" step="0.01" placeholder="e.g. 14.50"></div>
+          <div><label id="rl-phone">Phone #</label><input id="ri-phone" type="text" placeholder="(201) 555-0100"></div>
+        </div>
+        <label id="rl-ec">Emergency contact (name)</label><input id="ri-ec" type="text">
+        <div class="form-row">
+          <div><label id="rl-ecphone">Emergency phone</label><input id="ri-ecphone" type="text"></div>
+          <div><label id="rl-ecrel">Relationship</label><input id="ri-ecrel" type="text" placeholder="e.g. Mom"></div>
+        </div>
+        <label id="rl-roles">Job roles (select all that apply)</label>
+        <div class="role-checks" id="reg-role-checks">
+          <label class="role-check-item"><input type="checkbox" value="cashier"><span>Cashier</span></label>
+          <label class="role-check-item"><input type="checkbox" value="build"><span>Build</span></label>
+          <label class="role-check-item"><input type="checkbox" value="cook"><span>Cook</span></label>
+          <label class="role-check-item"><input type="checkbox" value="fries"><span>Fries Cook</span></label>
+        </div>
+        <div id="ri-err" class="hidden" style="color:var(--red);font-size:12px;margin-bottom:8px;padding:7px 10px;background:var(--red-light);border-radius:var(--radius)"></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px" onclick="doRegister()" id="rl-btn">Create account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN APP ═══════════════ -->
+<div id="scr-main" class="hidden">
+
+  <div class="topbar no-print">
+    <div class="logo">Shift<em>Sync</em></div>
+    <div class="topbar-right">
+      <div class="lang-tog">
+        <button class="lang-btn on" id="lb-en" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" id="lb-es" onclick="setLang('es')">ES</button>
+      </div>
+      <div style="position:relative;cursor:pointer;padding:4px" onclick="toggleNotifs()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div id="ndot" class="hidden" style="position:absolute;top:2px;right:2px;width:7px;height:7px;background:var(--red);border-radius:50%"></div>
+      </div>
+      <span id="tb-name" style="font-size:13px;color:var(--muted);font-weight:500"></span>
+      <span id="tb-badge"></span>
+      <button class="btn btn-sm" onclick="doLogout()" id="tb-logout">Sign out</button>
+    </div>
+  </div>
+
+  <!-- BROADCAST BANNER -->
+  <div id="broadcast-banner" class="broadcast-banner hidden no-print">
+    <div id="broadcast-msg"></div>
+    <button class="btn-ghost btn-xs" style="color:#fff;flex-shrink:0" onclick="document.getElementById('broadcast-banner').classList.add('hidden')">✕</button>
+  </div>
+
+  <!-- NOTIF PANEL -->
+  <div id="notif-panel" class="card hidden no-print">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+      <h2 style="margin:0;font-size:15px" id="nt-title">Notifications</h2>
+      <button class="btn btn-sm" onclick="clearNotifs()" id="nt-clear">Clear all</button>
+    </div>
+    <div id="notif-list"></div>
+  </div>
+
+  <!-- ═══ EMPLOYEE VIEW ═══ -->
+  <div id="view-emp" class="hidden">
+    <div class="tabs no-print">
+      <button class="tab on" onclick="empTab('avail')" id="et-avail">My availability</button>
+      <button class="tab" onclick="empTab('sched')" id="et-sched">My schedule</button>
+      <button class="tab" onclick="empTab('pay')" id="et-pay">Pay tracker</button>
+      <button class="tab" onclick="empTab('tasks')" id="et-tasks">Tasks</button>
+      <button class="tab" onclick="empTab('sreq')" id="et-sreq">Special request</button>
+      <button class="tab" onclick="empTab('report')" id="et-report">Report issue</button>
+    </div>
+
+    <!-- AVAILABILITY -->
+    <div id="ep-avail" class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.25rem">
+        <h2 style="margin:0;font-size:15px" id="ea-title">Submit availability</h2>
+        <span id="ea-status" class="badge"></span>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:.75rem" id="ea-hint">Select shifts you're available for this week.</p>
+      <div class="week-nav no-print">
+        <button class="btn btn-sm" onclick="changeWeek(-1)">&#8592;</button>
+        <div class="week-label" id="wk-label-avail"></div>
+        <button class="btn btn-sm" onclick="changeWeek(1)">&#8594;</button>
+      </div>
+      <div class="avail-grid" id="avail-grid"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:.5rem">
+        <span class="chip c-early" id="leg-early">10am opener</span>
+        <span class="chip c-am">11am–4pm</span>
+        <span class="chip c-pm">4pm–9pm</span>
+      </div>
+      <button class="btn btn-primary no-print" style="margin-top:1rem" onclick="submitAvail()" id="ea-submit">Submit availability</button>
+      <div id="ea-saved" class="hidden smsg"></div>
+    </div>
+
+    <!-- MY SCHEDULE -->
+    <div id="ep-sched" class="card hidden">
+      <div class="print-header"><h1 style="font-size:20px">ShiftSync — My Schedule</h1><p id="ph-name"></p></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+        <h2 style="margin:0;font-size:15px" id="es-title">My schedule</h2>
+        <button class="btn btn-sm no-print" onclick="window.print()">🖨 Print</button>
+      </div>
+      <div class="week-nav no-print">
+        <button class="btn btn-sm" onclick="changeWeek(-1)">&#8592;</button>
+        <div class="week-label" id="wk-label-sched"></div>
+        <button class="btn btn-sm" onclick="changeWeek(1)">&#8594;</button>
+      </div>
+      <div id="my-sched-view"></div>
+    </div>
+
+    <!-- PAY TRACKER -->
+    <div id="ep-pay" class="card hidden">
+      <h2 style="font-size:15px;margin-bottom:.75rem" id="ep-title">Pay tracker</h2>
+      <div id="tax-box" class="tax-box">
+        <div class="slabel">Estimated bi-weekly take-home (NJ)</div>
+        <div class="tax-val" id="tax-val">$0.00</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px" id="tax-detail"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+        <div class="slabel" style="margin:0">Shift log</div>
+        <button class="btn btn-primary btn-sm" onclick="openAddPay()" id="ep-add">+ Log shift</button>
+      </div>
+      <div id="add-pay-form" class="hidden" style="background:var(--bg);border-radius:var(--radius);padding:1rem;margin-bottom:1rem;border:1px solid var(--border)">
+        <div class="form-row">
+          <div><label id="pl-date">Date</label><input id="pi-date" type="text" placeholder="e.g. Mon 5/5"></div>
+          <div><label id="pl-hrs">Hours worked</label><input id="pi-hrs" type="number" min="0" step="0.5"></div>
+        </div>
+        <div class="form-row">
+          <div><label id="pl-tips">Tips earned ($)</label><input id="pi-tips" type="number" min="0" step="0.01" placeholder="0.00"></div>
+          <div><label id="pl-base">Base pay/hr ($)</label><input id="pi-base" type="number" min="0" step="0.01"></div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary btn-sm" onclick="logPay()" id="pl-save">Save</button>
+          <button class="btn btn-sm" onclick="document.getElementById('add-pay-form').classList.add('hidden')" id="pl-cancel">Cancel</button>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-val" id="ps-s">0</div><div class="stat-lbl" id="psl-s">Shifts</div></div>
+        <div class="stat"><div class="stat-val" id="ps-h">0h</div><div class="stat-lbl" id="psl-h">Hours</div></div>
+        <div class="stat"><div class="stat-val" id="ps-t">$0</div><div class="stat-lbl" id="psl-t">Tips</div></div>
+        <div class="stat"><div class="stat-val" id="ps-e">$0/hr</div><div class="stat-lbl" id="psl-e">Effective rate</div></div>
+      </div>
+      <div id="pay-log"></div>
+    </div>
+
+    <!-- TASKS -->
+    <div id="ep-tasks" class="card hidden">
+      <h2 style="font-size:15px;margin-bottom:.75rem" id="etas-title">Team tasks</h2>
+      <div id="emp-tasks-list"></div>
+    </div>
+
+    <!-- SPECIAL REQUEST -->
+    <div id="ep-sreq" class="card hidden">
+      <h2 style="font-size:15px;margin-bottom:.25rem" id="esr-title">Special hours request</h2>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:.75rem" id="esr-hint">Request time off or adjusted hours for a specific date.</p>
+      <div id="sreq-form" style="background:var(--bg);border-radius:var(--radius);padding:1rem;margin-bottom:1rem;border:1px solid var(--border)">
+        <div class="form-row">
+          <div><label id="srl-date">Date</label><input id="sri-date" type="text" placeholder="e.g. Mon 5/12"></div>
+          <div><label id="srl-reason">Reason</label><input id="sri-reason" type="text" placeholder="e.g. Doctor appointment"></div>
+        </div>
+        <div class="form-row">
+          <div><label id="srl-from">Time off from</label><input id="sri-from" type="text" placeholder="e.g. 11:00 AM"></div>
+          <div><label id="srl-to">Time off until</label><input id="sri-to" type="text" placeholder="e.g. 2:00 PM"></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="submitSReq()" id="srl-submit">Submit request</button>
+      </div>
+      <div class="slabel" id="srl-hist">My requests</div>
+      <div id="my-sreqs"></div>
+    </div>
+
+    <!-- REPORT ISSUE -->
+    <div id="ep-report" class="card hidden">
+      <h2 style="font-size:15px;margin-bottom:.25rem" id="erp-title">Report an issue</h2>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:.75rem" id="erp-hint">Send a suggestion, bug report, or message to the admin.</p>
+      <label id="rpl-type">Type</label>
+      <select id="rpi-type">
+        <option value="suggestion">Suggestion</option>
+        <option value="bug">Bug / error</option>
+        <option value="other">Other</option>
+      </select>
+      <label id="rpl-msg">Message</label>
+      <textarea id="rpi-msg" placeholder="Describe your issue or suggestion..."></textarea>
+      <button class="btn btn-primary btn-sm" onclick="submitReport()" id="rpl-btn">Send to admin</button>
+      <div id="rp-sent" class="hidden smsg"></div>
+    </div>
+  </div>
+
+  <!-- ═══ MANAGER VIEW ═══ -->
+  <div id="view-mgr" class="hidden">
+    <div class="tabs no-print">
+      <button class="tab on" onclick="mgrTab('dash')" id="mt-dash">Dashboard</button>
+      <button class="tab" onclick="mgrTab('avail')" id="mt-avail">Availability</button>
+      <button class="tab" onclick="mgrTab('sched')" id="mt-sched">Schedule</button>
+      <button class="tab" onclick="mgrTab('hours')" id="mt-hours">Hours log</button>
+      <button class="tab" onclick="mgrTab('staff')" id="mt-staff">Staff info</button>
+      <button class="tab" onclick="mgrTab('tasks')" id="mt-tasks">Tasks</button>
+      <button class="tab" onclick="mgrTab('sreqs')" id="mt-sreqs">Special requests</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="mp-dash">
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-val" id="ms-e">0</div><div class="stat-lbl" id="msl-e">Employees</div></div>
+        <div class="stat"><div class="stat-val" id="ms-a">0</div><div class="stat-lbl" id="msl-a">Availability in</div></div>
+        <div class="stat"><div class="stat-val" id="ms-s">0</div><div class="stat-lbl" id="msl-s">Shifts scheduled</div></div>
+        <div class="stat"><div class="stat-val" id="ms-c">0</div><div class="stat-lbl" id="msl-c">Cancellations</div></div>
+      </div>
+      <div class="card">
+        <h2 style="font-size:15px;margin-bottom:.75rem" id="md-log">Logistical info</h2>
+        <div id="log-info"></div>
+      </div>
+      <div class="card">
+        <h2 style="font-size:15px;margin-bottom:.75rem" id="md-cancel">Cancellation alerts</h2>
+        <div id="mgr-cancels"></div>
+      </div>
+      <!-- BROADCAST -->
+      <div class="card no-print">
+        <h2 style="font-size:15px;margin-bottom:.75rem" id="md-bcast">Broadcast message</h2>
+        <textarea id="bcast-msg" placeholder="Type a message to send to all staff..." style="margin-bottom:8px"></textarea>
+        <button class="btn btn-primary btn-sm" onclick="sendBroadcast()" id="md-bsend">Send to all staff</button>
+      </div>
+    </div>
+
+    <!-- AVAILABILITY -->
+    <div id="mp-avail" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:8px">
+        <h2 style="margin:0;font-size:15px" id="ma-title">Submitted availability</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sm" onclick="toggleAvailWin()" id="ma-toggle">Close window</button>
+          <button class="btn btn-primary btn-sm" onclick="sendAvailReq()" id="ma-notify">Notify all staff</button>
+        </div>
+      </div>
+      <div class="week-nav">
+        <button class="btn btn-sm" onclick="changeWeek(-1)">&#8592;</button>
+        <div class="week-label" id="wk-label-mavail"></div>
+        <button class="btn btn-sm" onclick="changeWeek(1)">&#8594;</button>
+      </div>
+      <div id="mgr-avail-view"></div>
+    </div>
+
+    <!-- SCHEDULE BUILDER -->
+    <div id="mp-sched" class="hidden">
+      <div class="print-header"><h1 style="font-size:20px">ShiftSync — Weekly Schedule</h1><div id="ph-week"></div></div>
+      <div class="card no-print">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <h2 style="margin:0;font-size:15px" id="ms-title">Build schedule</h2>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm" onclick="window.print()">🖨 Print</button>
+            <button class="btn btn-primary btn-sm" onclick="publishSched()" id="ms-pub">Publish schedule</button>
+          </div>
+        </div>
+        <div class="week-nav" style="margin-top:.75rem">
+          <button class="btn btn-sm" onclick="changeWeek(-1)">&#8592;</button>
+          <div class="week-label" id="wk-label-msched"></div>
+          <button class="btn btn-sm" onclick="changeWeek(1)">&#8594;</button>
+        </div>
+      </div>
+      <div id="sched-builder"></div>
+    </div>
+
+    <!-- HOURS LOG -->
+    <div id="mp-hours" class="card hidden">
+      <h2 style="font-size:15px;margin-bottom:.75rem" id="mh-title">Hours log — all staff</h2>
+      <div id="mgr-hours"></div>
+    </div>
+
+    <!-- STAFF INFO -->
+    <div id="mp-staff" class="card hidden">
+      <h2 style="font-size:15px;margin-bottom:.75rem" id="mst-title">Staff directory</h2>
+      <div id="mgr-staff"></div>
+    </div>
+
+    <!-- TASKS MANAGER -->
+    <div id="mp-tasks" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+        <h2 style="margin:0;font-size:15px" id="mta-title">Manage tasks</h2>
+        <button class="btn btn-primary btn-sm" onclick="openTaskForm()" id="mta-add">+ New task</button>
+      </div>
+      <div id="task-form" class="hidden" style="background:var(--bg);border-radius:var(--radius);padding:1rem;margin-bottom:1rem;border:1px solid var(--border)">
+        <div class="form-row">
+          <div><label>Task title</label><input id="tfi-title" type="text" placeholder="e.g. Clean fryer"></div>
+          <div><label>Due date</label><input id="tfi-due" type="text" placeholder="e.g. Fri 5/9"></div>
+        </div>
+        <label>Description (optional)</label>
+        <textarea id="tfi-desc" placeholder="Additional details..."></textarea>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary btn-sm" onclick="saveTask()" id="tfa-save">Save task</button>
+          <button class="btn btn-sm" onclick="closeTaskForm()" id="tfa-cancel">Cancel</button>
+        </div>
+      </div>
+      <div id="mgr-tasks-list"></div>
+    </div>
+
+    <!-- SPECIAL REQUESTS -->
+    <div id="mp-sreqs" class="card hidden">
+      <h2 style="font-size:15px;margin-bottom:.75rem" id="msr-title">Special hours requests</h2>
+      <div id="mgr-sreqs"></div>
+    </div>
+  </div>
+
+  <!-- ═══ ADMIN VIEW ═══ -->
+  <div id="view-admin" class="hidden">
+    <div class="tabs no-print">
+      <button class="tab on" onclick="adminTab('users')" id="adt-u">Users</button>
+      <button class="tab" onclick="adminTab('sched')" id="adt-s">Schedule</button>
+      <button class="tab" onclick="adminTab('hours')" id="adt-h">Hours</button>
+      <button class="tab" onclick="adminTab('reports')" id="adt-r">Reports</button>
+    </div>
+    <div id="ap-users" class="card"><h2 style="font-size:15px;margin-bottom:.75rem" id="au-title">All users</h2><div id="admin-users"></div></div>
+    <div id="ap-sched" class="card hidden"><h2 style="font-size:15px;margin-bottom:.75rem" id="as-title">Published schedule</h2><div id="admin-sched"></div></div>
+    <div id="ap-hours" class="card hidden"><h2 style="font-size:15px;margin-bottom:.75rem" id="ah-title">All hours</h2><div id="admin-hours"></div></div>
+    <div id="ap-reports" class="card hidden">
+      <h2 style="font-size:15px;margin-bottom:.75rem" id="ar-title">Staff reports & suggestions</h2>
+      <div id="admin-reports"></div>
+    </div>
+  </div>
+
+</div><!-- /scr-main -->
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════════════
+//  CONSTANTS
+// ═══════════════════════════════════════════════
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const SHIFTS=[
+  {id:'early',en:'10am opener',es:'Abridor 10am',cls:'c-early',scls:'s-early'},
+  {id:'am',en:'11am–4pm',es:'11am–4pm',cls:'c-am',scls:'s-am'},
+  {id:'pm',en:'4pm–9pm',es:'4pm–9pm',cls:'c-pm',scls:'s-pm'}
+];
+const JR={
+  cashier:{en:'Cashier',es:'Cajero/a',cls:'b-cashier'},
+  build:{en:'Build',es:'Preparador/a',cls:'b-build'},
+  cook:{en:'Cook',es:'Cocinero/a',cls:'b-cook'},
+  fries:{en:'Fries Cook',es:'Papero/a',cls:'b-fries'}
+};
+const AVC=['av0','av1','av2','av3','av4'];
+
+// NJ Tax rates (2024, simplified)
+const FED_RATE=0.12;   // 12% federal bracket estimate
+const NJ_RATE=0.0175;  // NJ lowest bracket
+const FICA=0.0765;     // SS + Medicare
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let lang='en';
+let CU=null; // current user
+let CW=0;    // current week offset (0=this week, 1=next, etc.)
+let empAvailSel={};
+let schedAssign={};
+let editingTaskId=null;
+
+// ═══════════════════════════════════════════════
+//  I18N
+// ═══════════════════════════════════════════════
+const T={
+  en:{
+    signin:'Sign in',createAcc:'Create account',username:'Username',password:'Password',
+    fullname:'Full name',basepay:'Base pay ($/hr)',phone:'Phone #',
+    ec:'Emergency contact',ecphone:'Emergency phone',ecrel:'Relationship',
+    roles:'Job roles (select all that apply)',
+    submitAvail:'Submit availability',availHint:"Select shifts you're available for this week.",
+    mySched:'My schedule',payTracker:'Pay tracker',tasks:'Team tasks',
+    sreq:'Special request',report:'Report issue',
+    date:'Date',hrs:'Hours worked',tips:'Tips earned ($)',base:'Base pay/hr ($)',
+    save:'Save',cancel:'Cancel',
+    shifts:'Shifts',hours:'Hours',tipsLbl:'Tips',effRate:'Eff. rate',
+    dashboard:'Dashboard',availability:'Availability',schedule:'Schedule',hoursLog:'Hours log',
+    staff:'Staff info',tasksTab:'Tasks',sreqs:'Special requests',
+    employees:'Employees',availIn:'Availability in',shiftsScheduled:'Shifts',cancellations:'Cancels',
+    noSubmit:'No submission',noCancels:'No cancellations.',noSched:'No schedule published yet.',
+    noShifts:'No assigned shifts.',noShiftsLogged:'No shifts logged yet.',
+    schedPublished:'Schedule published! All employees notified.',
+    availSent:'Availability request sent!',availSaved:'Availability submitted!',
+    cantMakeIt:"Can't make it",cancelMsg:"can't make their",needReplacement:'— replacement needed',
+    notifications:'Notifications',clearAll:'Clear all',noNotifs:'No notifications.',
+    signout:'Sign out',openLbl:'Open',closedLbl:'Closed',
+    closeWindow:'Close window',openWindow:'Open window',notifyAll:'Notify all staff',
+    buildSched:'Build schedule',publish:'Publish schedule',print:'Print',
+    hoursAll:'Hours log — all staff',allUsers:'All users',pubSched:'Published schedule',
+    allHours:'All hours',reports:'Reports & suggestions',
+    logInfo:'Logistical info',cancelAlerts:'Cancellation alerts',broadcast:'Broadcast message',
+    sendAll:'Send to all staff',staffDir:'Staff directory',manageTasks:'Manage tasks',
+    newTask:'+ New task',taskTitle:'Task title',dueDate:'Due date',desc:'Description (optional)',
+    saveTask:'Save task',sreqTitle:'Special hours request',sreqHint:'Request time off for a specific date.',
+    sreqDate:'Date',sreqReason:'Reason',sreqFrom:'Time off from',sreqTo:'Time off until',
+    submitReq:'Submit request',myReqs:'My requests',specReqs:'Special hours requests',
+    reportTitle:'Report an issue',reportHint:'Send a suggestion or bug report to admin.',
+    reportType:'Type',reportMsg:'Message',sendAdmin:'Send to admin',sent:'Message sent!',
+    suggestion:'Suggestion',bug:'Bug / error',other:'Other',
+    approve:'Approve',deny:'Deny',pending:'Pending',approved:'Approved',denied:'Denied',
+    editTask:'Edit',deleteTask:'Delete',markDone:'Mark done',
+    biweekly:'Estimated bi-weekly take-home (NJ)',
+    mostCancels:'Most cancellations',mostReqs:'Most special requests',
+    tasksDone:'Tasks completed',
+    whoCancel:'Who cancels most',whoReq:'Who requests most',
+    noData:'No data yet.',
+  },
+  es:{
+    signin:'Iniciar sesión',createAcc:'Crear cuenta',username:'Usuario',password:'Contraseña',
+    fullname:'Nombre completo',basepay:'Pago base ($/hr)',phone:'Teléfono',
+    ec:'Contacto de emergencia',ecphone:'Tel. emergencia',ecrel:'Relación',
+    roles:'Puestos de trabajo (selecciona todos los que apliquen)',
+    submitAvail:'Enviar disponibilidad',availHint:'Selecciona los turnos en que estás disponible.',
+    mySched:'Mi horario',payTracker:'Rastreador de pago',tasks:'Tareas del equipo',
+    sreq:'Solicitud especial',report:'Reportar problema',
+    date:'Fecha',hrs:'Horas trabajadas',tips:'Propinas ($)',base:'Pago base/hr ($)',
+    save:'Guardar',cancel:'Cancelar',
+    shifts:'Turnos',hours:'Horas',tipsLbl:'Propinas',effRate:'Tarifa ef.',
+    dashboard:'Panel',availability:'Disponibilidad',schedule:'Horario',hoursLog:'Horas',
+    staff:'Personal',tasksTab:'Tareas',sreqs:'Solicitudes especiales',
+    employees:'Empleados',availIn:'Disponibilidad',shiftsScheduled:'Turnos',cancellations:'Cancelaciones',
+    noSubmit:'Sin envío',noCancels:'Sin cancelaciones.',noSched:'Horario no publicado.',
+    noShifts:'Sin turnos asignados.',noShiftsLogged:'Sin turnos registrados.',
+    schedPublished:'¡Horario publicado! Se notificó a todos.',
+    availSent:'¡Solicitud enviada!',availSaved:'¡Disponibilidad enviada!',
+    cantMakeIt:'No puedo ir',cancelMsg:'no puede trabajar su turno de',needReplacement:'— se necesita reemplazo',
+    notifications:'Notificaciones',clearAll:'Borrar todo',noNotifs:'Sin notificaciones.',
+    signout:'Cerrar sesión',openLbl:'Abierto',closedLbl:'Cerrado',
+    closeWindow:'Cerrar ventana',openWindow:'Abrir ventana',notifyAll:'Notificar a todos',
+    buildSched:'Crear horario',publish:'Publicar horario',print:'Imprimir',
+    hoursAll:'Registro de horas',allUsers:'Todos los usuarios',pubSched:'Horario publicado',
+    allHours:'Todas las horas',reports:'Reportes y sugerencias',
+    logInfo:'Info logística',cancelAlerts:'Alertas de cancelación',broadcast:'Mensaje general',
+    sendAll:'Enviar a todos',staffDir:'Directorio del personal',manageTasks:'Gestionar tareas',
+    newTask:'+ Nueva tarea',taskTitle:'Título de tarea',dueDate:'Fecha límite',desc:'Descripción (opcional)',
+    saveTask:'Guardar tarea',sreqTitle:'Solicitud de horas especiales',sreqHint:'Solicita tiempo libre para una fecha específica.',
+    sreqDate:'Fecha',sreqReason:'Razón',sreqFrom:'Fuera desde',sreqTo:'Fuera hasta',
+    submitReq:'Enviar solicitud',myReqs:'Mis solicitudes',specReqs:'Solicitudes especiales',
+    reportTitle:'Reportar un problema',reportHint:'Envía una sugerencia o reporte al admin.',
+    reportType:'Tipo',reportMsg:'Mensaje',sendAdmin:'Enviar al admin',sent:'¡Mensaje enviado!',
+    suggestion:'Sugerencia',bug:'Error',other:'Otro',
+    approve:'Aprobar',deny:'Denegar',pending:'Pendiente',approved:'Aprobado',denied:'Denegado',
+    editTask:'Editar',deleteTask:'Eliminar',markDone:'Marcar listo',
+    biweekly:'Estimado quincenal (NJ)',
+    mostCancels:'Más cancelaciones',mostReqs:'Más solicitudes',
+    tasksDone:'Tareas completadas',
+    whoCancel:'Quién más cancela',whoReq:'Quién más solicita',
+    noData:'Sin datos todavía.',
+  }
+};
+function t(k){return T[lang][k]||T.en[k]||k}
+
+function setLang(l){
+  lang=l;
+  document.getElementById('lb-en').classList.toggle('on',l==='en');
+  document.getElementById('lb-es').classList.toggle('on',l==='es');
+  applyLang();
+}
+
+function applyLang(){
+  // map element id -> translation key
+  const m={
+    'atab-login':'signin','atab-reg':'createAcc',
+    'll-user':'username','ll-pass':'password','ll-btn':'signin',
+    'rl-name':'fullname','rl-user':'username','rl-pass':'password',
+    'rl-pay':'basepay','rl-phone':'phone','rl-ec':'ec',
+    'rl-ecphone':'ecphone','rl-ecrel':'ecrel','rl-roles':'roles','rl-btn':'createAcc',
+    'ea-title':'submitAvail','ea-hint':'availHint','ea-submit':'submitAvail',
+    'leg-early':null,
+    'et-avail':'submitAvail','et-sched':'mySched','et-pay':'payTracker',
+    'et-tasks':'tasks','et-sreq':'sreq','et-report':'report',
+    'ep-title':'payTracker','ep-add':'logShift',
+    'pl-date':'date','pl-hrs':'hrs','pl-tips':'tips','pl-base':'base',
+    'pl-save':'save','pl-cancel':'cancel',
+    'psl-s':'shifts','psl-h':'hours','psl-t':'tipsLbl','psl-e':'effRate',
+    'etas-title':'tasks',
+    'esr-title':'sreqTitle','esr-hint':'sreqHint',
+    'srl-date':'sreqDate','srl-reason':'sreqReason','srl-from':'sreqFrom','srl-to':'sreqTo',
+    'srl-submit':'submitReq','srl-hist':'myReqs',
+    'erp-title':'reportTitle','erp-hint':'reportHint',
+    'rpl-type':'reportType','rpl-msg':'reportMsg','rpl-btn':'sendAdmin',
+    'mt-dash':'dashboard','mt-avail':'availability','mt-sched':'schedule',
+    'mt-hours':'hoursLog','mt-staff':'staff','mt-tasks':'tasksTab','mt-sreqs':'sreqs',
+    'msl-e':'employees','msl-a':'availIn','msl-s':'shiftsScheduled','msl-c':'cancellations',
+    'md-log':'logInfo','md-cancel':'cancelAlerts','md-bcast':'broadcast','md-bsend':'sendAll',
+    'ma-title':'availability','ma-notify':'notifyAll',
+    'ms-title':'buildSched','ms-pub':'publish',
+    'mh-title':'hoursAll','mst-title':'staffDir',
+    'mta-title':'manageTasks','mta-add':'newTask',
+    'tfa-save':'saveTask','tfa-cancel':'cancel',
+    'msr-title':'specReqs',
+    'adt-u':'allUsers','adt-s':'pubSched','adt-h':'allHours','adt-r':'reports',
+    'au-title':'allUsers','as-title':'pubSched','ah-title':'allHours','ar-title':'reports',
+    'nt-title':'notifications','nt-clear':'clearAll','tb-logout':'signout',
+    'es-title':'mySched',
+  };
+  Object.entries(m).forEach(([id,key])=>{
+    if(!key)return;
+    const el=document.getElementById(id);
+    if(el)el.textContent=t(key);
+  });
+  const le=document.getElementById('leg-early');
+  if(le)le.textContent=lang==='es'?'Abridor 10am':'10am opener';
+  const tw=document.getElementById('ma-toggle');
+  if(tw){const db=getDB();tw.textContent=db.availabilityOpen?t('closeWindow'):t('openWindow');}
+}
+
+// ═══════════════════════════════════════════════
+//  DB
+// ═══════════════════════════════════════════════
+function getDB(){try{return JSON.parse(localStorage.getItem('ss_v3')||'{}')}catch{return{}}}
+function saveDB(db){localStorage.setItem('ss_v3',JSON.stringify(db))}
+
+function initDB(){
+  let db=getDB();
+  if(db._init)return;
+  db={
+    _init:true,
+    users:{
+      admin:{name:'Admin',username:'admin',password:'admin123',role:'admin',jobRoles:[],pay:0,phone:'',ec:'',ecphone:'',ecrel:'',payLog:[]},
+      mgr1:{name:'Manager',username:'manager1',password:'mgr123',role:'manager',jobRoles:[],pay:0,phone:'',ec:'',ecphone:'',ecrel:'',payLog:[]},
+    },
+    availability:{},   // {weekKey: {userKey: {day: {shiftId: bool}}}}
+    schedule:{},       // {weekKey: {published:bool, shifts:{day:{shiftId:[userKey]}}}}
+    cancellations:[],
+    notifications:{},
+    availabilityOpen:true,
+    tasks:[],
+    specialRequests:[],
+    reports:[],
+    broadcasts:[],
+  };
+  saveDB(db);
+}
+initDB();
+
+function getUserKey(){
+  if(!CU)return'';
+  const db=getDB();
+  return Object.keys(db.users).find(k=>db.users[k].username===CU.username)||'';
+}
+
+function weekKey(offset=CW){
+  const d=new Date();
+  d.setDate(d.getDate()-d.getDay()+offset*7);
+  return `${d.getFullYear()}-W${String(Math.ceil((d.getDate()-d.getDay()+1)/7)).padStart(2,'0')}-${d.getMonth()}-${d.getDate()}`;
+}
+
+function getWeekDates(offset=CW){
+  const d=new Date();
+  d.setDate(d.getDate()-d.getDay()+offset*7);
+  const dates=[];
+  for(let i=0;i<7;i++){
+    const dd=new Date(d);
+    dd.setDate(d.getDate()+i);
+    dates.push(dd);
+  }
+  return dates;
+}
+
+function fmtDate(d){return`${DAYS[d.getDay()]} ${d.getMonth()+1}/${d.getDate()}`}
+function fmtWeekLabel(offset=CW){
+  const dates=getWeekDates(offset);
+  return`Week of ${fmtDate(dates[0])}`;
+}
+
+// ═══════════════════════════════════════════════
+//  NOTIFICATIONS
+// ═══════════════════════════════════════════════
+function pushNotif(key,msg,type='info'){
+  const db=getDB();
+  if(!db.notifications[key])db.notifications[key]=[];
+  db.notifications[key].push({msg,type,read:false,ts:Date.now()});
+  saveDB(db);
+}
+function broadcastNotif(msg,type='info',excludeKey=null){
+  const db=getDB();
+  Object.keys(db.users).forEach(k=>{if(k!==excludeKey)pushNotif(k,msg,type);});
+}
+function checkNDot(){
+  const db=getDB();const k=getUserKey();
+  const unread=(db.notifications[k]||[]).filter(n=>!n.read);
+  document.getElementById('ndot').classList.toggle('hidden',!unread.length);
+}
+function toggleNotifs(){
+  const p=document.getElementById('notif-panel');
+  p.classList.toggle('hidden');
+  if(!p.classList.contains('hidden'))renderNotifs();
+}
+function renderNotifs(){
+  const db=getDB();const k=getUserKey();
+  const ns=(db.notifications[k]||[]).slice().reverse();
+  const el=document.getElementById('notif-list');
+  el.innerHTML=ns.length?ns.map(n=>`<div class="nbar ${n.type==='cancel'?'':'nbar-info'}">${n.msg}</div>`).join(''):`<p style="font-size:13px;color:var(--muted)">${t('noNotifs')}</p>`;
+  db.notifications[k]=(db.notifications[k]||[]).map(n=>({...n,read:true}));
+  saveDB(db);document.getElementById('ndot').classList.add('hidden');
+}
+function clearNotifs(){
+  const db=getDB();const k=getUserKey();db.notifications[k]=[];saveDB(db);
+  document.getElementById('notif-list').innerHTML=`<p style="font-size:13px;color:var(--muted)">${t('noNotifs')}</p>`;
+}
+
+// ═══════════════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════════════
+function showAuthTab(tab){
+  document.getElementById('auth-login').classList.toggle('hidden',tab!=='login');
+  document.getElementById('auth-reg').classList.toggle('hidden',tab!=='reg');
+  document.getElementById('atab-login').classList.toggle('on',tab==='login');
+  document.getElementById('atab-reg').classList.toggle('on',tab==='reg');
+}
+
+function doLogin(){
+  const u=document.getElementById('li-user').value.trim();
+  const p=document.getElementById('li-pass').value;
+  const db=getDB();
+  const user=Object.values(db.users).find(x=>x.username===u&&x.password===p);
+  const err=document.getElementById('li-err');
+  if(!user){err.textContent=lang==='es'?'Usuario o contraseña incorrectos':'Invalid username or password';err.classList.remove('hidden');return;}
+  err.classList.add('hidden');
+  CU=user;loadMain();
+}
+
+// role-check toggling on auth form
+document.querySelectorAll('#reg-role-checks .role-check-item').forEach(item=>{
+  item.addEventListener('click',()=>{
+    const cb=item.querySelector('input');
+    cb.checked=!cb.checked;
+    item.classList.toggle('sel',cb.checked);
+  });
+});
+
+function doRegister(){
+  const name=document.getElementById('ri-name').value.trim();
+  const uname=document.getElementById('ri-user').value.trim();
+  const pass=document.getElementById('ri-pass').value;
+  const pay=parseFloat(document.getElementById('ri-pay').value)||0;
+  const phone=document.getElementById('ri-phone').value.trim();
+  const ec=document.getElementById('ri-ec').value.trim();
+  const ecphone=document.getElementById('ri-ecphone').value.trim();
+  const ecrel=document.getElementById('ri-ecrel').value.trim();
+  const jobRoles=[...document.querySelectorAll('#reg-role-checks input:checked')].map(c=>c.value);
+  const err=document.getElementById('ri-err');
+  if(!name||!uname||!pass){err.textContent='Name, username, and password are required.';err.classList.remove('hidden');return;}
+  if(pass.length<6){err.textContent='Password must be at least 6 characters.';err.classList.remove('hidden');return;}
+  const db=getDB();
+  if(Object.values(db.users).find(x=>x.username===uname)){err.textContent='That username is already taken.';err.classList.remove('hidden');return;}
+  const key='emp_'+Date.now();
+  db.users[key]={name,username:uname,password:pass,role:'employee',jobRoles,pay,phone,ec,ecphone,ecrel,payLog:[]};
+  saveDB(db);CU=db.users[key];loadMain();
+}
+
+function doLogout(){CU=null;CW=0;location.reload();}
+
+// ═══════════════════════════════════════════════
+//  MAIN LOAD
+// ═══════════════════════════════════════════════
+function loadMain(){
+  document.getElementById('scr-auth').classList.add('hidden');
+  document.getElementById('scr-main').classList.remove('hidden');
+  document.getElementById('tb-name').textContent=CU.name;
+  const rb={admin:'b-admin',manager:'b-manager',employee:'b-employee'};
+  document.getElementById('tb-badge').innerHTML=`<span class="badge ${rb[CU.role]||'b-employee'}">${CU.role}</span>`;
+  document.getElementById('view-emp').classList.toggle('hidden',CU.role!=='employee');
+  document.getElementById('view-mgr').classList.toggle('hidden',CU.role!=='manager');
+  document.getElementById('view-admin').classList.toggle('hidden',CU.role!=='admin');
+  if(CU.role==='employee'){loadEmpView();}
+  else if(CU.role==='manager'){loadMgrView();}
+  else{loadAdminView();}
+  checkNDot();applyLang();checkBroadcast();
+}
+
+function checkBroadcast(){
+  const db=getDB();
+  const recent=(db.broadcasts||[]).slice(-1)[0];
+  if(recent&&Date.now()-recent.ts<86400000){
+    document.getElementById('broadcast-msg').textContent=recent.msg;
+    document.getElementById('broadcast-banner').classList.remove('hidden');
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  WEEK NAV
+// ═══════════════════════════════════════════════
+function changeWeek(dir){
+  const nw=CW+dir;
+  if(nw<0||nw>3)return;
+  CW=nw;
+  updateWeekLabels();
+  if(CU.role==='employee'){
+    renderAvailGrid();
+    renderMySchedule();
+  } else if(CU.role==='manager'){
+    renderMgrAvail();
+    renderSchedBuilder();
+  }
+}
+function updateWeekLabels(){
+  const lbl=fmtWeekLabel();
+  ['wk-label-avail','wk-label-sched','wk-label-mavail','wk-label-msched'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.textContent=lbl;
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  EMPLOYEE
+// ═══════════════════════════════════════════════
+function loadEmpView(){
+  updateWeekLabels();
+  renderAvailGrid();
+  renderPayTracker();
+  renderEmpTasks();
+  renderMySReqs();
+}
+
+function empTab(tab){
+  ['avail','sched','pay','tasks','sreq','report'].forEach(t2=>{
+    document.getElementById('ep-'+t2).classList.toggle('hidden',t2!==tab);
+  });
+  document.querySelectorAll('#view-emp .tab').forEach((btn,i)=>{
+    btn.classList.toggle('on',['avail','sched','pay','tasks','sreq','report'][i]===tab);
+  });
+  if(tab==='sched')renderMySchedule();
+  if(tab==='pay')renderPayTracker();
+  if(tab==='tasks')renderEmpTasks();
+  if(tab==='sreq')renderMySReqs();
+}
+
+// AVAILABILITY
+function renderAvailGrid(){
+  const db=getDB();const k=getUserKey();
+  const wk=weekKey();
+  const saved=(db.availability[wk]||{})[k]||{};
+  empAvailSel=JSON.parse(JSON.stringify(saved));
+  const open=db.availabilityOpen;
+  const badge=document.getElementById('ea-status');
+  badge.textContent=open?t('openLbl'):t('closedLbl');
+  badge.className='badge '+(open?'b-manager':'');
+  badge.style.cssText=open?'background:#e8f7f1;color:#0d6e4a':'background:#f0f0f0;color:#888';
+  document.getElementById('ea-submit').disabled=!open;
+  document.getElementById('ea-submit').style.opacity=open?'1':'0.5';
+  const dates=getWeekDates();
+  document.getElementById('avail-grid').innerHTML=DAYS.map((day,di)=>`
+    <div class="day-col">
+      <div class="day-lbl">${day}</div>
+      <div class="day-date">${(dates[di].getMonth()+1)}/${dates[di].getDate()}</div>
+      ${SHIFTS.map(s=>{
+        const sel=empAvailSel[day]?.[s.id];
+        return `<div class="sbox ${sel?s.scls:''}" onclick="${open?`toggleAvail('${day}','${s.id}',this)`:''}" style="${!open?'cursor:default':''}">
+          ${s.id==='early'?'10a':s.id==='am'?'11a':'4p'}</div>`;
+      }).join('')}
+    </div>`).join('');
+}
+
+function toggleAvail(day,sid,el){
+  if(!empAvailSel[day])empAvailSel[day]={};
+  const was=empAvailSel[day][sid];
+  empAvailSel[day][sid]=!was;
+  el.className='sbox'+((!was)?' '+(SHIFTS.find(s=>s.id===sid)?.scls||''):'');
+}
+
+function submitAvail(){
+  const db=getDB();const k=getUserKey();const wk=weekKey();
+  if(!db.availability[wk])db.availability[wk]={};
+  db.availability[wk][k]=empAvailSel;
+  saveDB(db);
+  const msg=document.getElementById('ea-saved');
+  msg.textContent=t('availSaved');msg.classList.remove('hidden');
+  setTimeout(()=>msg.classList.add('hidden'),3500);
+}
+
+// MY SCHEDULE
+function renderMySchedule(){
+  const db=getDB();const k=getUserKey();const wk=weekKey();
+  const el=document.getElementById('my-sched-view');
+  document.getElementById('ph-name').textContent=CU.name;
+  const sched=db.schedule[wk];
+  if(!sched?.published){el.innerHTML=`<p style="color:var(--muted);font-size:13px">${t('noSched')}</p>`;return;}
+  const dates=getWeekDates();
+  const myShifts=[];
+  DAYS.forEach((day,di)=>{
+    const ds=sched.shifts[day]||{};
+    SHIFTS.forEach(s=>{
+      if((ds[s.id]||[]).includes(k)){
+        const canceled=(db.cancellations||[]).some(c=>c.wk===wk&&c.day===day&&c.shift===s.id&&c.uk===k);
+        myShifts.push({day,date:dates[di],shift:s,canceled});
+      }
+    });
+  });
+  if(!myShifts.length){el.innerHTML=`<p style="color:var(--muted);font-size:13px">${t('noShifts')}</p>`;return;}
+  el.innerHTML=myShifts.map(({day,date,shift,canceled})=>`
+    <div class="row">
+      <div>
+        <span class="chip ${shift.cls} ${canceled?'':''}">
+          ${fmtDate(date)} — ${lang==='es'?shift.es:shift.en}
+        </span>
+        ${canceled?`<span class="badge b-denied" style="margin-left:4px">${lang==='es'?'Cancelado':'Canceled'}</span>`:''}
+      </div>
+      ${!canceled?`<button class="xbtn no-print" onclick="cancelShift('${day}','${shift.id}')">${t('cantMakeIt')}</button>`:''}
+    </div>`).join('');
+}
+
+function cancelShift(day,sid){
+  if(!confirm(lang==='es'?'¿Cancelar este turno? Se notificará a todos.':'Cancel this shift? All staff will be notified.'))return;
+  const db=getDB();const k=getUserKey();const wk=weekKey();
+  db.cancellations.push({wk,day,shift:sid,uk:k,name:CU.name,ts:Date.now()});
+  saveDB(db);
+  const sl=lang==='es'?SHIFTS.find(s=>s.id===sid)?.es:SHIFTS.find(s=>s.id===sid)?.en;
+  broadcastNotif(`${CU.name} ${t('cancelMsg')} ${day} ${sl} ${t('needReplacement')}`,'cancel',k);
+  renderMySchedule();
+}
+
+// PAY TRACKER
+function openAddPay(){
+  const db=getDB();const k=getUserKey();
+  document.getElementById('pi-base').value=db.users[k]?.pay||'';
+  document.getElementById('add-pay-form').classList.remove('hidden');
+}
+function logPay(){
+  const date=document.getElementById('pi-date').value.trim();
+  const hrs=parseFloat(document.getElementById('pi-hrs').value)||0;
+  const tips=parseFloat(document.getElementById('pi-tips').value)||0;
+  const base=parseFloat(document.getElementById('pi-base').value)||0;
+  if(!date||!hrs){alert('Date and hours are required.');return;}
+  const db=getDB();const k=getUserKey();
+  db.users[k].payLog.push({date,hrs,tips,base,ts:Date.now()});
+  saveDB(db);
+  ['pi-date','pi-hrs','pi-tips'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('add-pay-form').classList.add('hidden');
+  renderPayTracker();
+}
+
+function calcNJTax(grossAnnual){
+  const fed=grossAnnual*FED_RATE;
+  const nj=grossAnnual*NJ_RATE;
+  const fica=grossAnnual*FICA;
+  return grossAnnual-fed-nj-fica;
+}
+
+function renderPayTracker(){
+  const db=getDB();const k=getUserKey();
+  const log=(db.users[k]?.payLog||[]).slice().reverse();
+  let tH=0,tT=0,tB=0;
+  log.forEach(l=>{tH+=l.hrs;tT+=l.tips;tB+=l.hrs*l.base;});
+  const gross=tB+tT;
+  const eff=tH?gross/tH:0;
+  // bi-weekly estimate: assume this week's earnings * 2 annualized / 26
+  const biweeklyGross=gross*2;
+  const annualEst=biweeklyGross*26;
+  const annualNet=calcNJTax(annualEst);
+  const biweeklyNet=annualNet/26;
+  document.getElementById('tax-val').textContent='$'+biweeklyNet.toFixed(2);
+  document.getElementById('tax-detail').textContent=
+    `Based on ${tH.toFixed(1)}h logged · $${biweeklyGross.toFixed(2)} gross bi-weekly est. · NJ + federal tax applied`;
+  document.getElementById('ps-s').textContent=log.length;
+  document.getElementById('ps-h').textContent=tH.toFixed(1)+'h';
+  document.getElementById('ps-t').textContent='$'+tT.toFixed(2);
+  document.getElementById('ps-e').textContent='$'+eff.toFixed(2)+'/hr';
+  const el=document.getElementById('pay-log');
+  if(!log.length){el.innerHTML=`<p style="font-size:13px;color:var(--muted);margin-top:.75rem;text-align:center">${t('noShiftsLogged')}</p>`;return;}
+  el.innerHTML=`<div class="pay-row" style="font-weight:700;font-size:11px;color:var(--muted);border-bottom:2px solid var(--border)">
+    <div>${t('date')}</div><div>${t('hrs')}</div><div>${t('tipsLbl')}</div><div>Total</div><div></div></div>`+
+  log.map((l,i)=>{
+    const tot=l.hrs*l.base+l.tips;
+    const eff2=l.hrs?(l.hrs*l.base+l.tips)/l.hrs:0;
+    return `<div class="pay-row">
+      <div class="mono" style="font-size:11px">${l.date}</div>
+      <div>${l.hrs}h@$${l.base}</div>
+      <div style="color:var(--green-dark);font-weight:600">+$${l.tips.toFixed(2)}</div>
+      <div><strong>$${tot.toFixed(2)}</strong><br><span style="font-size:11px;color:var(--muted)">$${eff2.toFixed(2)}/hr</span></div>
+      <div><button class="xbtn" onclick="delPay(${log.length-1-i})" style="padding:2px 6px">✕</button></div>
+    </div>`;
+  }).join('');
+}
+function delPay(i){
+  const db=getDB();const k=getUserKey();
+  db.users[k].payLog.splice(i,1);saveDB(db);renderPayTracker();
+}
+
+// TASKS (employee)
+function renderEmpTasks(){
+  const db=getDB();
+  const el=document.getElementById('emp-tasks-list');
+  const tasks=(db.tasks||[]).filter(t2=>!t2.deleted);
+  if(!tasks.length){el.innerHTML=`<p style="font-size:13px;color:var(--muted)">${t('noData')}</p>`;return;}
+  el.innerHTML=tasks.map(task=>{
+    const myKey=getUserKey();
+    const done=(task.completedBy||[]).includes(myKey);
+    return `<div class="task-item">
+      <div class="task-check ${done?'done':''}" onclick="toggleTaskDone('${task.id}',this)"></div>
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:13px ${done?';text-decoration:line-through;color:var(--muted)':''}">${task.title}</div>
+        ${task.desc?`<div style="font-size:12px;color:var(--muted);margin-top:2px">${task.desc}</div>`:''}
+        <div style="font-size:11px;color:var(--hint);margin-top:3px">Due: ${task.due} · ${(task.completedBy||[]).length} completed</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleTaskDone(taskId,el){
+  const db=getDB();const k=getUserKey();
+  const task=db.tasks.find(t2=>t2.id===taskId);
+  if(!task)return;
+  if(!task.completedBy)task.completedBy=[];
+  const idx=task.completedBy.indexOf(k);
+  if(idx>-1){task.completedBy.splice(idx,1);el.classList.remove('done');}
+  else{
+    task.completedBy.push(k);el.classList.add('done');
+    // notify manager
+    const mgrKey=Object.keys(db.users).find(k2=>db.users[k2].role==='manager');
+    if(mgrKey)pushNotif(mgrKey,`${CU.name} completed task: "${task.title}"`, 'info');
+  }
+  saveDB(db);renderEmpTasks();
+}
+
+// SPECIAL REQUESTS (employee)
+function submitSReq(){
+  const date=document.getElementById('sri-date').value.trim();
+  const reason=document.getElementById('sri-reason').value.trim();
+  const from=document.getElementById('sri-from').value.trim();
+  const to=document.getElementById('sri-to').value.trim();
+  if(!date||!reason||!from||!to){alert('All fields are required.');return;}
+  const db=getDB();const k=getUserKey();
+  db.specialRequests.push({id:'sr_'+Date.now(),uk:k,name:CU.name,date,reason,from,to,status:'pending',ts:Date.now()});
+  saveDB(db);
+  ['sri-date','sri-reason','sri-from','sri-to'].forEach(id=>document.getElementById(id).value='');
+  renderMySReqs();
+}
+function renderMySReqs(){
+  const db=getDB();const k=getUserKey();
+  const reqs=(db.specialRequests||[]).filter(r=>r.uk===k).slice().reverse();
+  const el=document.getElementById('my-sreqs');
+  if(!reqs.length){el.innerHTML=`<p style="font-size:13px;color:var(--muted)">${t('noData')}</p>`;return;}
+  const sb={pending:'b-pending',approved:'b-approved',denied:'b-denied'};
+  el.innerHTML=reqs.map(r=>`
+    <div class="sreq">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <strong>${r.date}</strong>
+        <span class="badge ${sb[r.status]}">${t(r.status)}</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted)">${r.reason} · ${r.from} – ${r.to}</div>
+    </div>`).join('');
+}
+
+// REPORT ISSUE
+function submitReport(){
+  const type=document.getElementById('rpi-type').value;
+  const msg=document.getElementById('rpi-msg').value.trim();
+  if(!msg){alert('Please enter a message.');return;}
+  const db=getDB();
+  db.reports.push({id:'rp_'+Date.now(),type,msg,name:CU.name,uk:getUserKey(),ts:Date.now(),read:false});
+  saveDB(db);
+  // notify admin
+  const adminKey=Object.keys(db.users).find(k=>db.users[k].role==='admin');
+  if(adminKey)pushNotif(adminKey,`New ${type} from ${CU.name}: "${msg.slice(0,60)}${msg.length>60?'...':''}"`, 'info');
+  document.getElementById('rpi-msg').value='';
+  const sent=document.getElementById('rp-sent');sent.textContent=t('sent');sent.classList.remove('hidden');
+  setTimeout(()=>sent.classList.add('hidden'),3000);
+}
+
+// ═══════════════════════════════════════════════
+//  MANAGER
+// ═══════════════════════════════════════════════
+function loadMgrView(){
+  updateWeekLabels();
+  refreshMgrDash();
+}
+
+function mgrTab(tab){
+  ['dash','avail','sched','hours','staff','tasks','sreqs'].forEach(t2=>{
+    document.getElementById('mp-'+t2).classList.toggle('hidden',t2!==tab);
+  });
+  document.querySelectorAll('#view-mgr .tab').forEach((btn,i)=>{
+    btn.classList.toggle('on',['dash','avail','sched','hours','staff','tasks','sreqs'][i]===tab);
+  });
+  if(tab==='avail')renderMgrAvail();
+  if(tab==='sched')renderSchedBuilder();
+  if(tab==='hours')renderMgrHours();
+  if(tab==='staff')renderMgrStaff();
+  if(tab==='tasks')renderMgrTasks();
+  if(tab==='sreqs')renderMgrSReqs();
+}
+
+function refreshMgrDash(){
+  const db=getDB();const wk=weekKey();
+  const emps=Object.values(db.users).filter(u=>u.role==='employee');
+  const wkAvail=db.availability[wk]||{};
+  const sched=db.schedule[wk];
+  const schedCount=sched?Object.values(sched.shifts||{}).reduce((a,ds)=>a+Object.values(ds).reduce((b,arr)=>b+arr.length,0),0):0;
+  document.getElementById('ms-e').textContent=emps.length;
+  document.getElementById('ms-a').textContent=Object.keys(wkAvail).length;
+  document.getElementById('ms-s').textContent=schedCount;
+  document.getElementById('ms-c').textContent=(db.cancellations||[]).length;
+  renderLogInfo();renderMgrCancels();
+}
+
+function renderLogInfo(){
+  const db=getDB();const el=document.getElementById('log-info');
+  const empEntries=Object.entries(db.users).filter(([k,u])=>u.role==='employee');
+  // who cancels most
+  const cancelCounts={};
+  (db.cancellations||[]).forEach(c=>{cancelCounts[c.uk]=(cancelCounts[c.uk]||0)+1;});
+  const topCancel=Object.entries(cancelCounts).sort((a,b)=>b[1]-a[1])[0];
+  // who requests most
+  const reqCounts={};
+  (db.specialRequests||[]).forEach(r=>{reqCounts[r.uk]=(reqCounts[r.uk]||0)+1;});
+  const topReq=Object.entries(reqCounts).sort((a,b)=>b[1]-a[1])[0];
+  // tasks done
+  const tasksDone=(db.tasks||[]).reduce((a,t2)=>a+(t2.completedBy||[]).length,0);
+  el.innerHTML=`
+    <div class="row"><span style="color:var(--muted);font-size:13px">${t('whoCancel')}</span>
+      <strong>${topCancel?`${db.users[topCancel[0]]?.name||'?'} (${topCancel[1]})`:t('noData')}</strong></div>
+    <div class="row"><span style="color:var(--muted);font-size:13px">${t('whoReq')}</span>
+      <strong>${topReq?`${db.users[topReq[0]]?.name||'?'} (${topReq[1]})`:t('noData')}</strong></div>
+    <div class="row"><span style="color:var(--muted);font-size:13px">${t('tasksDone')}</span>
+      <strong>${tasksDone}</strong></div>`;
+}
+
+function renderMgrCancels(){
+  const db=getDB();const el=document.getElementById('mgr-cancels');
+  const cs=(db.cancellations||[]).slice().reverse();
+  if(!cs.length){el.innerHTML=`<p style="font-size:13px;color:var(--muted)">${t('noCancels')}</p>`;return;}
+  el.innerHTML=cs.map(c=>{
+    const sl=lang==='es'?SHIFTS.find(s=>s.id===c.shift)?.es:SHIFTS.find(s=>s.id===c.shift)?.en;
+    return `<div class="nbar"><strong>${c.name}</strong> ${t('cancelMsg')} ${c.day} ${sl} ${t('needReplacement')}</div>`;
+  }).join('');
+}
+
+function sendBroadcast(){
+  const msg=document.getElementById('bcast-msg').value.trim();
+  if(!msg){alert('Enter a message first.');return;}
+  const db=getDB();
+  db.broadcasts.push({msg,ts:Date.now(),from:CU.name});
+  saveDB(db);
+  broadcastNotif(`📢 ${msg}`,'info',getUserKey());
+  document.getElementById('bcast-msg').value='';
+  document.getElementById('broadcast-msg').textContent=msg;
+  document.getElementById('broadcast-banner').classList.remove('hidden');
+  alert(t('availSent'));
+}
+
+// MGR AVAILABILITY
+function renderMgrAvail(){
+  const db=getDB();const wk=weekKey();
+  const el=document.getElementById('mgr-avail-view');
+  const btn=document.getElementById('ma-toggle');
+  btn.textContent=db.availabilityOpen?t('closeWindow'):t('openWindow');
+  const emps=Object.entries(db.users).filter(([k,u])=>u.role==='employee');
+  const wkAvail=db.availability[wk]||{};
+  const dates=getWeekDates();
+  if(!emps.length){el.innerHTML=`<p style="font-size:13px;color:var(--muted)">${t('noData')}</p>`;return;}
+  el.innerHTML=emps.map(([k,u])=>{
+    const av=wkAvail[k]||{};
+    const roles=(u.jobRoles||[]).map(r=>JR[r]?`<span class="badge ${JR[r].cls}">${JR[r][lang]||JR[r].en}</span>`:'').join(' ');
+    if(!Object.keys(av).length)return `<div class="row"><span style="font-weight:600">${u.name} ${roles}</span><span style="font-size:12px;color:var(--muted)">${t('noSubmit')}</span></div>`;
+    const chips=DAYS.map((day,di)=>SHIFTS.filter(s=>av[day]?.[s.id]).map(s=>`<span class="chip ${s.cls}">${(dates[di].getMonth()+1)}/${dates[di].getDate()} ${s.id==='early'?'10a':s.id==='am'?'11a':'4p'}</span>`).join('')).join('');
+    return `<div class="row" style="align-items:flex-start;gap:8px"><div style="font-weight:600;min-width:100px;font-size:13px">${u.name} ${roles}</div><div style="display:flex;flex-wrap:wrap;gap:2px">${chips}</div></div>`;
+  }).join('');
+}
+
+function toggleAvailWin(){
+  const db=getDB();
+  // if closing, reset all availability for current week
+  if(db.availabilityOpen){
+    const wk=weekKey();
+    db.availability[wk]={};
+  }
+  db.availabilityOpen=!db.availabilityOpen;
+  saveDB(db);renderMgrAvail();
+}
+
+function sendAvailReq(){
+  broadcastNotif(t('availNotif')||'Manager is requesting your availability for next week.','info',getUserKey());
+  alert(t('availSent'));
+}
+
+// SCHEDULE BUILDER
+function renderSchedBuilder(){
+  const db=getDB();const wk=weekKey();
+  schedAssign=JSON.parse(JSON.stringify(db.schedule[wk]?.shifts||{}));
+  const emps=Object.entries(db.users).filter(([k,u])=>u.role==='employee');
+  const wkAvail=db.availability[wk]||{};
+  const dates=getWeekDates();
+  const el=document.getElementById('sched-builder');
+  const published=db.schedule[wk]?.published;
+  el.innerHTML=`<div class="print-header"><h1 style="font-size:18px">ShiftSync Schedule</h1><div id="ph-week">${fmtWeekLabel()}</div></div>`+
+  DAYS.map((day,di)=>{
+    const dateStr=fmtDate(dates[di]);
+    return `<div class="card sday">
+      <div class="sday-title">${day} <span class="sday-date">${dateStr}</span></div>
+      ${SHIFTS.map(s=>{
+        const availForShift=Object.entries(wkAvail).filter(([k,av])=>av[day]?.[s.id]).map(([k])=>k);
+        const assigned=schedAssign[day]?.[s.id]||[];
+        const sName=lang==='es'?s.es:s.en;
+        const chips=emps.map(([k,u])=>{
+          const isAvail=availForShift.includes(k);
+          const isPicked=assigned.includes(k);
+          const roles=(u.jobRoles||[]).map(r=>JR[r]?`<span class="badge ${JR[r].cls}" style="font-size:9px;padding:1px 5px">${JR[r][lang]||JR[r].en}</span>`:'').join(' ');
+          return `<div class="ecchip ${isPicked?'picked':''} ${!isAvail?'unav':''}" onclick="${isAvail?`togglePick('${day}','${s.id}','${k}',this)`:''}" title="${isAvail?'Available':'Not available for this shift'}">
+            ${u.name.split(' ')[0]} ${roles}</div>`;
+        }).join('');
+        // print view: show assigned names
+        const assignedNames=(schedAssign[day]?.[s.id]||[]).map(k=>db.users[k]?.name||k).join(', ');
+        return `<div style="margin-bottom:10px">
+          <div style="margin-bottom:4px;display:flex;align-items:center;gap:6px">
+            <span class="chip ${s.cls}">${sName}</span>
+            <span class="no-print" style="font-size:11px;color:var(--hint)">${availForShift.length} available</span>
+            ${assignedNames?`<span class="print-only" style="font-size:12px;color:var(--text)">${assignedNames}</span>`:''}
+          </div>
+          <div class="no-print" style="display:flex;flex-wrap:wrap">${chips||`<span style="font-size:12px;color:var(--muted)">No availability submitted</span>`}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+  // add print-only style
+  if(!document.getElementById('print-only-style')){
+    const s=document.createElement('style');s.id='print-only-style';
+    s.textContent='.print-only{display:none}@media print{.print-only{display:inline}.no-print{display:none!important}}';
+    document.head.appendChild(s);
+  }
+}
+
+function togglePick(day,sid,empKey,el){
+  if(!schedAssign[day])schedAssign[day]={};
+  if(!schedAssign[day][sid])schedAssign[day][sid]=[];
+  const arr=schedAssign[day][sid];
+  const idx=arr.indexOf(empKey);
+  if(idx>-1)arr.splice(idx,1);else arr.push(empKey);
+  el.classList.toggle('picked',arr.includes(empKey));
+}
+
+function publishSched(){
+  const db=getDB();const wk=weekKey();
+  if(!db.schedule[wk])db.schedule[wk]={};
+  db.schedule[wk].shifts=JSON.parse(JSON.stringify(schedAssign));
+  db.schedule[wk].published=true;
+  saveDB(db);
+  broadcastNotif(lang==='es'?'Se publicó tu horario. ¡Revisa tus turnos!':'Your schedule has been published. Check your shifts!','info',getUserKey());
+  alert(t('schedPublished'));refreshMgrDash();mgrTab('dash');
+}
+
+// MGR HOURS
+function renderMgrHours(){
+  const db=getDB();
+  const emps=Object.entries(db.users).filter(([k,u])=>u.role==='employee');
+  const el=document.getElementById('mgr-hours');
+  if(!emps.length){el.innerHTML=`<p style="font-size:13px;color:var(--muted)">${t('noData')}</p>`;return;}
+  el.innerHTML=emps.map(([k,u],i)=>{
+    const log=u.payLog||[];
+    const tH=log.reduce((a,l)=>a+l.hrs,0);
+    const tP=log.reduce((a,l)=>a+l.hrs*l.base+l.tips,0);
+    const roles=(u.jobRoles||[]).map(r=>JR[r]?`<span class="badge ${JR[r].cls}">${JR[r][lang]||JR[r].en}</span>`:'').join(' ');
+    const ini=u.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    return `<div class="row">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar ${AVC[i%5]}">${ini}</div>
+        <div><div style="font-weight:600">${u.name} ${roles}</div>
+        <div style="font-size:12px;color:var(--muted)">${log.length} shifts · ${tH.toFixed(1)}h · $${tP.toFixed(2)} total</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// MGR STAFF INFO
+function renderMgrStaff(){
+  const db=getDB();
+  const emps=Object.entries(db.users).filter(([k,u])=>u.role==='employee');
+  const el=document.getElementById('mgr-staff');
+  if(!emps.length){el.innerHTML=`<p style="font-size:13px;color:var(--muted)">${t('noData')}</p>`;return;}
+  el.innerHTML=emps.map(([k,u],i)=>{
+    const roles=(u.jobRoles||[]).map(r=>JR[r]?`<span class="badge ${JR[r].cls}">${JR[r][lang]||JR[r].en}</span>`:'').join(' ');
+    const ini=u.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    return `<div class="card" style="margin-bottom:.75rem;padding:1rem">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:.75rem">
+        <div class="avatar ${AVC[i%5]}" style="width:40px;height:40px;font-size:14px">${ini}</div>
+        <div>
+          <div style="font-weight:700;font-size:14px">${u.name}</div>
+          <div style="font-size:12px;color:var(--muted)">@${u.username} · $${(u.pay||0).toFixed(2)}/hr</div>
+        </div>
+        <div style="margin-left:auto">${roles}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:12px;border-top:1px solid var(--border);padding-top:.75rem">
+        <div><span style="color:var(--muted)">Phone</span><br><strong>${u.phone||'—'}</strong></div>
+        <div><span style="color:var(--muted)">Emergency contact</span><br><strong>${u.ec||'—'}</strong> ${u.ecrel?`(${u.ecrel})`:''}</div>
+        <div><span style="color:var(--muted)">Emergency phone</span><br><strong>${u.ecphone||'—'}</strong></div>
+      </div>
+      <div style="margin-top:.75rem;border-top:1px solid var(--border);padding-top:.75rem">
+        <div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:5px">Edit job roles</div>
+        <div class="role-checks" id="roles-${k}">
+          ${Object.entries(JR).map(([rv,rdata])=>{
+            const sel=(u.jobRoles||[]).includes(rv);
+            return `<label class="role-check-item ${sel?'sel':''}" onclick="toggleStaffRole('${k}','${rv}',this)"><input type="checkbox" ${sel?'checked':''}><span>${rdata[lang]||rdata.en}</span></label>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleStaffRole(userKey,roleVal,el){
+  const cb=el.querySelector('input');cb.checked=!cb.checked;el.classList.toggle('sel',cb.checked);
+  const db=getDB();
+  if(!db.users[userKey].jobRoles)db.users[userKey].jobRoles=[];
+  const arr=db.users[userKey].jobRoles;
+  const idx=arr.indexOf(roleVal);
+  if(idx>-1)arr.splice(idx,1);else arr.push(roleVal);
+  saveDB(db);
+}
+
+// MGR TASKS
+function openTaskForm(taskId=null){
+  editingTaskId=taskId;
+  if(taskId){
+    const db=getDB();const task=db.tasks.find(t2=>t2.id===taskId);
+    if(task){document.getElementById('tfi-title').value=task.title;document.getElementById('tfi-due').value=task.due;document.getElementById('tfi-desc').value=task.desc||'';}
+  } else {
+    document.getElementById('tfi-title').value='';document.getElementById('tfi-due').value='';document.getElementById('tfi-desc').value='';
+  }
+  document.getElementById('task-form').classList.remove('hidden');
+}
+function closeTaskForm(){document.getElementById('task-form').classList.add('hidden');editingTaskId=null;}
+
+function saveTask(){
+  const title=document.getElementById('tfi-title').value.trim();
+  const due=document.getElementById('tfi-due').value.trim();
+  const desc=document.getElementById('tfi-desc').value.trim();
+  if(!title||!due){alert('Title and due date are required.');return;}
+  const db=getDB();
+  if(editingTaskId){
+    const task=db.tasks.find(t2=>t2.id===editingTaskId);
+    if(task){task.title=title;task.due=due;task.desc=desc;}
+  } else {
+    db.tasks.push({id:'t_'+Date.now(),title,due,desc,completedBy:[],deleted:false,ts:Date.now()});
+    broadcastNotif(`New task: "${title}" — due ${due}`,'info',getUserKey());
+  }
+  saveDB(db);closeTaskForm();renderMgrTasks();
+}
+
+function renderMgrTasks(){
+  const db=getDB();const el=document.getElementById('mgr-tasks-list');
+  const tasks=(db.tasks||[]).filter(t2=>!t2.deleted);
+  if(!tasks.length){el.innerHTML=`<p style="font-size:13px;color:var(--muted)">${t('noData')}</p>`;return;}
+  el.innerHTML=tasks.map(task=>{
+    const doneNames=(task.completedBy||[]).map(k=>db.users[k]?.name||k).join(', ');
+    return `<div class="task-item">
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div>
+            <div style="font-weight:600;font-size:13px">${task.title}</div>
+            ${task.desc?`<div style="font-size:12px;color:var(--muted);margin-top:2px">${task.desc}</div>`:''}
+            <div style="font-size:11px;color:var(--hint);margin-top:3px">Due: ${task.due}</div>
+            ${doneNames?`<div style="font-size:11px;color:var(--green-dark);margin-top:2px">✓ Completed by: ${doneNames}</div>`:''}
+          </div>
+          <div style="display:flex;gap:5px;flex-shrink:0">
+            <button class="btn btn-sm" onclick="openTaskForm('${task.id}')">${t('editTask')}</button>
+            <button class="xbtn" onclick="deleteTask('${task.id}')">${t('deleteTask')}</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteTask(taskId){
+  if(!confirm('Delete this task?'))return;
+  const db=getDB();const task=db.tasks.find(t2=>t2.id===taskId);
+  if(task)task.deleted=true;saveDB(db);renderMgrTasks();
+}
+
+// MGR SPECIAL REQUESTS
+function renderMgrSReqs(){
+  const db=getDB();const el=document.getElementById('mgr-sreqs');
+  const reqs=(db.specialRequests||[]).slice().reverse();
+  if(!reqs.length){el.innerHTML=`<p style="font-size:13px;color:var(--muted)">${t('noData')}</p>`;return;}
+  const sb={pending:'b-pending',approved:'b-approved',denied:'b-denied'};
+  el.innerHTML=reqs.map(r=>`
+    <div class="sreq" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+      <div>
+        <div style="font-weight:600;font-size:13px">${r.name} — ${r.date}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">${r.reason} · ${r.from} – ${r.to}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+        <span class="badge ${sb[r.status]}">${t(r.status)}</span>
+        ${r.status==='pending'?`
+          <button class="btn btn-primary btn-xs" onclick="updateSReq('${r.id}','approved')">${t('approve')}</button>
+          <button class="xbtn" onclick="updateSReq('${r.id}','denied')">${t('deny')}</button>`:''}
+      </div>
+    </div>`).join('');
+}
+
+function updateSReq(id,status){
+  const db=getDB();const req=db.specialRequests.find(r=>r.id===id);
+  if(!req)return;
+  req.status=status;saveDB(db);
+  pushNotif(req.uk,`Your special request for ${req.date} has been ${status}.`,status==='approved'?'info':'cancel');
+  renderMgrSReqs();
+}
+
+// ═══════════════════════════════════════════════
+//  ADMIN
+// ═══════════════════════════════════════════════
+function loadAdminView(){renderAdminUsers();}
+
+function adminTab(tab){
+  ['users','sched','hours','reports'].forEach(t2=>{document.getElementById('ap-'+t2).classList.toggle('hidden',t2!==tab);});
+  document.querySelectorAll('#view-admin .tab').forEach((btn,i)=>{btn.classList.toggle('on',['users','sched','hours','reports'][i]===tab);});
+  if(tab==='sched')renderAdminSched();
+  if(tab==='hours')renderAdminHours();
+  if(tab==='reports')renderAdminReports();
+}
+
+function renderAdminUsers(){
+  const db=getDB();const el=document.getElementById('admin-users');
+  el.innerHTML=Object.entries(db.users).map(([k,u],i)=>{
+    const roles=(u.jobRoles||[]).map(r=>JR[r]?`<span class="badge ${JR[r].cls}">${JR[r][lang]||JR[r].en}</span>`:'').join(' ');
+    const ini=u.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    return `<div class="row">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar ${AVC[i%5]}">${ini}</div>
+        <div><div style="font-weight:600;font-size:13px">${u.name} ${roles}</div><div style="font-size:12px;color:var(--muted)">@${u.username}</div></div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <select onchange="changeRole('${k}',this.value)" style="width:auto;margin:0;padding:5px 8px;font-size:12px">
+          ${['admin','manager','employee'].map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${r}</option>`).join('')}
+        </select>
+        ${k!=='admin'?`<button class="xbtn" onclick="deleteUser('${k}')">Remove</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+function changeRole(k,role){const db=getDB();db.users[k].role=role;saveDB(db);}
+function deleteUser(k){if(!confirm('Remove this user?'))return;const db=getDB();delete db.users[k];saveDB(db);renderAdminUsers();}
+
+function renderAdminSched(){
+  const db=getDB();const wk=weekKey();const el=document.getElementById('admin-sched');
+  const sched=db.schedule[wk];
+  if(!sched?.published){el.innerHTML=`<p style="font-size:13px;color:var(--muted)">${t('noSched')}</p>`;return;}
+  const dates=getWeekDates();
+  el.innerHTML=DAYS.map((day,di)=>{
+    const ds=sched.shifts[day]||{};
+    const rows=SHIFTS.map(s=>{
+      const names=(ds[s.id]||[]).map(k=>{
+        const u=db.users[k];if(!u)return k;
+        const roles=(u.jobRoles||[]).map(r=>JR[r]?JR[r][lang]:'').filter(Boolean).join(', ');
+        return u.name+(roles?` (${roles})`:'');
+      }).join(', ');
+      return names?`<div style="font-size:13px;margin-bottom:4px"><span class="chip ${s.cls}">${lang==='es'?s.es:s.en}</span> ${names}</div>`:'';
+    }).join('');
+    return rows?`<div class="sday"><div class="sday-title">${day} <span class="sday-date">${fmtDate(dates[di])}</span></div>${rows}</div>`:'';
+  }).join('')||`<p style="font-size:13px;color:var(--muted)">No shifts assigned.</p>`;
+}
+
+function renderAdminHours(){
+  const db=getDB();const el=document.getElementById('admin-hours');
+  el.innerHTML=Object.entries(db.users).map(([k,u],i)=>{
+    const log=u.payLog||[];
+    const tH=log.reduce((a,l)=>a+l.hrs,0);
+    const tP=log.reduce((a,l)=>a+l.hrs*l.base+l.tips,0);
+    const roles=(u.jobRoles||[]).map(r=>JR[r]?`<span class="badge ${JR[r].cls}">${JR[r][lang]||JR[r].en}</span>`:'').join(' ');
+    return `<div class="row">
+      <div><span style="font-weight:600">${u.name}</span> ${roles} <span class="badge b-${u.role}" style="margin-left:2px">${u.role}</span></div>
+      <div style="font-size:12px;color:var(--muted)">${tH.toFixed(1)}h · $${tP.toFixed(2)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderAdminReports(){
+  const db=getDB();const el=document.getElementById('admin-reports');
+  const reps=(db.reports||[]).slice().reverse();
+  if(!reps.length){el.innerHTML=`<p style="font-size:13px;color:var(--muted)">${t('noData')}</p>`;return;}
+  const tc={suggestion:'b-approved',bug:'b-denied',other:'b-pending'};
+  el.innerHTML=reps.map(r=>`
+    <div class="card" style="margin-bottom:.75rem;padding:.85rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+        <strong style="font-size:13px">${r.name}</strong>
+        <span class="badge ${tc[r.type]||'b-pending'}">${t(r.type)}</span>
+      </div>
+      <p style="font-size:13px;color:var(--text)">${r.msg}</p>
+      <div style="font-size:11px;color:var(--hint);margin-top:4px">${new Date(r.ts).toLocaleString()}</div>
+    </div>`).join('');
+}
+</script>
+</body>
+</html>
